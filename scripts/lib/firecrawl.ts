@@ -5,7 +5,7 @@
 //      queries is billed once, not once per query.
 // Best-effort: returns "" / [] on any failure so a run never crashes on it.
 
-const FIRECRAWL_BASE = "https://api.firecrawl.dev/v1";
+const FIRECRAWL_BASE = "https://api.firecrawl.dev/v2";
 const SEARCH_TIMEOUT_MS = 30_000;
 const SCRAPE_TIMEOUT_MS = 90_000;
 const MAX_HITS = 5;
@@ -78,7 +78,8 @@ export async function scrapeUrl(url: string): Promise<string> {
       const res = await fetch(`${FIRECRAWL_BASE}/scrape`, {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ url, formats: ["markdown"] }),
+        // maxAge: 0 = always fetch fresh (v1's default; v2 defaults to a 2-day cache).
+        body: JSON.stringify({ url, formats: ["markdown"], maxAge: 0 }),
         signal: AbortSignal.timeout(SCRAPE_TIMEOUT_MS),
       });
       if (!res.ok) return "";
